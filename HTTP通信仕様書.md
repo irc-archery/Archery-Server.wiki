@@ -37,13 +37,13 @@ __Response Data Format__ :
 
 ### アカウント作成画面
 
- /app/createAccount にHTTP通信のPOSTでアカウント作成に必要な情報を送信。作成が正常に完了したらレスポンスにログイン状態を保持させるためのsessionIDを送付する。  
+`/app/createAccount` にHTTP通信のPOSTでアカウント作成に必要な情報を送信。作成が正常に完了したらレスポンスにログイン状態を保持させるためのsessionIDを送付する。  
 
 #### アカウント作成
 
 __HttpMethod__ : POST  
-__RequestURI(for browser)__ : http://hostname/createAccount  
-__RequestURI(for app)__ : http://hostname/app/createAccount  
+__RequestURI(for browser)__ : `http://hostname/createAccount`  
+__RequestURI(for app)__ : `http://hostname/app/createAccount`  
 __Data Format__ :  
 
 	{  
@@ -74,8 +74,8 @@ __Response Data Format__:
 #### マイページ情報取得API
 
 __HttpMethod__ : GET  
-__RequestURI(for browser)__ : http://hostname/personal  
-__RequestURI(for app)__ : http://hostname/app/personal  
+__RequestURI(for browser)__ : `http://hostname/personal`  
+__RequestURI(for app)__ : `http://hostname/app/personal` 
 ※ヘッダ情報にセッションIDを送付する。  
 format  
 `cookie: 'sessionID=s%3...'`  
@@ -106,8 +106,8 @@ __Response Data Format__ :
 #### アカウント削除API
 
 __HttpMethod__ : DELETE  
-__RequestURI(for browser)__ : http://hostname/personal  
-__RequestURI(for app) __: http://hostname/app/personal  
+__RequestURI(for browser)__ : `http://hostname/personal`  
+__RequestURI(for app) __: `http://hostname/app/personal`  
 ※ヘッダ情報にセッションIDを送付する。  
 // sessionIDで参照できるログインしているアカウントを削除する  
 
@@ -129,8 +129,8 @@ __Response Data Format__ :
 #### 団体ページ情報取得API
 
 __HttpMethod__ : GET  
-__RequestURI(for browser)__ : http://hostname/organization  
-__RequestURI(for app)__ : http://hostname/app/organization  
+__RequestURI(for browser)__ : `http://hostname/organization`  
+__RequestURI(for app)__ : `http://hostname/app/organization`  
 ※ヘッダ情報にセッションIDを送付する。  
 
 ____// ユーザーが団体に所属している場合
@@ -168,8 +168,8 @@ __Response Data Format__:
 #### 団体削除API
 
 __HttpMethod__ : DELETE  
-__RequestURI(for browser)__ : http://hostname/organization/x 	// xは削除したい団体のo_id  
-__RequestURI(for app)__ : http://hostname/app/organization/x  
+__RequestURI(for browser)__ : `http://hostname/organization/x 	// xは削除したい団体のo_id`  
+__RequestURI(for app)__ : `http://hostname/app/organization/x`  
 ※ヘッダ情報にセッションIDを送付する。  
 
 __Response Data Format__: 
@@ -187,8 +187,8 @@ __Response Data Format__:
 #### 団体作成API
 
 __HttpMethod__ : POST  
-__RequestURI(for browser)__ : http://hostname/organization/  
-__RequestURI(for app)__ : http://hostname/app/organization/  
+__RequestURI(for browser)__ : `http://hostname/organization/`  
+__RequestURI(for app)__ : `http://hostname/app/organization/`  
 __Request Data Format__:   
 
 	{
@@ -218,8 +218,8 @@ __Response Data Format__:
 #### メンバー一覧データ取得API
 
 __HttpMethod__ : GET  
-__RequestURI(for browser)__ : http://hostname/organization/members/  
-__RequestURI(for app)__ : http://hostname/app/organization/members/  
+__RequestURI(for browser)__ : `http://hostname/organization/members/`  
+__RequestURI(for app)__ : `http://hostname/app/organization/members/`  
 ※ヘッダ情報にセッションIDを送付する。  
 
 __Response Data Format__ 
@@ -240,8 +240,8 @@ __Response Data Format__
 ### メンバー追加API
 
 __HttpMethod__ : POST  
-__RequestURI(for browser)__ : http://hostname/organization/members/  
-__RequestURI(for app)__ : http://hostname/app/organization/members/  
+__RequestURI(for browser)__ : `http://hostname/organization/members/`  
+__RequestURI(for app)__ : `http://hostname/app/organization/members/`  
 __Request Data Format:__   
 
 	{
@@ -262,8 +262,8 @@ __Response Data Format__:
 #### メンバー削除API
 
 __HttpMethod__ : DELETE  
-__RequestURI(for browser)__ : http://hostname/organization/members/x 	// xは削除したいユーザーのp_id  
-__RequestURI(for app)__ : http://hostname/app/organization/members/x  
+__RequestURI(for browser)__ : `http://hostname/organization/members/x 	// xは削除したいユーザーのp_id`  
+__RequestURI(for app)__ : `http://hostname/app/organization/members/x`  
 ※ヘッダ情報にセッションIDを送付する。  
 // sessionで参照できるo\_id の団体に所属しているp\_idのユーザーを、団体から脱退させる  
 
@@ -283,8 +283,8 @@ __Response Data Format__:
 #### 得点表一覧取得API
 
 __HttpMethod__ : GET  
-__RequestURI(for browser)__ : http://hostname/personal/record/  
-__RequestURI(for app)__ : http://hostname/app/personal/record/  
+__RequestURI(for browser)__ : `http://hostname/personal/record/`  
+__RequestURI(for app)__ : `http://hostname/app/personal/record/`  
 ※ヘッダ情報にセッションIDを送付する。  
 
 __Response Data Format__: 
@@ -311,8 +311,8 @@ __Response Data Format__:
 #### 得点表取得API
 
 __HttpMethod__ : GET  
-__RequestURI(for browser)__ : http://hostname/personal/record/x	// xは閲覧したい得点表のsc_id  
-__RequestURI(for app)__ : http://hostname/app/personal/record/x  
+__RequestURI(for browser)__ : `http://hostname/personal/record/x	// xは閲覧したい得点表のsc_id`  
+__RequestURI(for app)__ : `http://hostname/app/personal/record/x`  
 ※ヘッダ情報にセッションIDを送付する。  
 
 __Response Data Format__:	// extractScoreCardと同じフォーマット  
@@ -344,8 +344,8 @@ __Response Data Format__:	// extractScoreCardと同じフォーマット
 #### 得点表削除API
 
 __HttpMethod__ : DELETE  
-__RequestURI(for browser)__ : http://hostname/personal/record/x	// xは削除したい得点表のsc_id  
-__RequestURI(for app)__ : http://hostname/app/personal/record/x  
+__RequestURI(for browser)__ : `http://hostname/personal/record/x	// xは削除したい得点表のsc_id`  
+__RequestURI(for app)__ : `http://hostname/app/personal/record/x`  
 ※ヘッダ情報にセッションIDを送付する。  
 
 __Response Data Format__: 
