@@ -23,15 +23,15 @@ __length propertyの値の対応表__
 
 ### 試合::一覧取得
 
-__Emit  Event Name__  : extractMatchIndex
-__Emit Data Format__ :
+__Emit  Event Name__  : extractMatchIndex  
+__Emit Data Format__ :  
 
 	{
 		'sessionID' : string
 	}
 
-__On Event Name__ : extractMatchIndex
-__On Data Format__ :
+__On Event Name__ : extractMatchIndex  
+__On Data Format__ :  
 
 	{
 	  'm_id' : int,			// 試合ID
@@ -46,8 +46,8 @@ __On Data Format__ :
 
 ### 試合::作成による更新
 
-__On Event Name__ : broadcastInsertMatch
-__On Data Format__ :
+__On Event Name__ : broadcastInsertMatch  
+__On Data Format__ :  
 
 	{
 		'm_id' : int,			// 試合ID
@@ -62,23 +62,23 @@ __On Data Format__ :
 
 ## 試合作成画面
 
-`/matchIndex`にwebsocketで接続。
-試合作成に必要なデータをイベント名 insertMatch でEmitする。
-試合作成が成功したら、同じイベント名でその試合に参加するためのm\_idが送られてくるので、得点表一覧画面でm\_idをjoinMatchでemitする。
-また、試合作成画面を表示する前に、イベント checkOrganization でそのユーザーが団体に所属しているかどうかを確認することができる。
-falseだった場合はその人は団体に所属していないので、permissionの'所属団体のみ'を無効化し、trueの場合は、permissionの'所属団体のみ'も選ぶことができる
+`/matchIndex`にwebsocketで接続。  
+試合作成に必要なデータをイベント名 insertMatch でEmitする。  
+試合作成が成功したら、同じイベント名でその試合に参加するためのm\_idが送られてくるので、得点表一覧画面でm\_idをjoinMatchでemitする。  
+また、試合作成画面を表示する前に、イベント checkOrganization でそのユーザーが団体に所属しているかどうかを確認することができる。  
+falseだった場合はその人は団体に所属していないので、permissionの'所属団体のみ'を無効化し、trueの場合は、permissionの'所属団体のみ'も選ぶことができる  
 
 ### 試合::団体所属確認
 
-__Emit Event Name__ : checkOrganization
-__Emit Data Format__ :
+__Emit Event Name__ : checkOrganization  
+__Emit Data Format__ :  
 
 	{
 		'sessionID': string
 	}
 
-__On Event Name__: checkOrganization
-__On Data Format__ :
+__On Event Name__: checkOrganization  
+__On Data Format__ :  
 
 	{
 		'belongs' : bool	// 所属している : true, 所属していない: false
@@ -86,8 +86,8 @@ __On Data Format__ :
 
 ### 試合::作成
 
-__Emit Event Name__ : insertMatch
-__Emit Data Format__ :
+__Emit Event Name__ : insertMatch  
+__Emit Data Format__ :  
 
 	{
 		'sessionID': string,
@@ -99,8 +99,8 @@ __Emit Data Format__ :
 		'permission' : int 	// 試合のアクセス権限(誰がその試合に参加できるか)
 	}
 
-__On Event Name__ : insertMatch
-__On Data Format__ :
+__On Event Name__ : insertMatch  
+__On Data Format__ :  
 
 	{
 		'm_id': int 		// 新たに作成された試合のID
@@ -109,17 +109,17 @@ __On Data Format__ :
 
 ## 得点表一覧
 
-`/scoreCardIndex`にwebsocketで接続。
-クライアントは初めに参加したい試合のid(m_id)をsessionIDとともにイベント名 joinMatchでEmitし、その試合に参加する。  
-参加が完了すると、イベント extractScoreCardIndex がクライアント側でonするのでそのイベントで得点表一覧データを取得し表示する。  
-接続中に新たな試合が作成されたら、broadcastInsertScoreCardイベントがクライアント側でonし、データとしてその追加された試合の情報を受け取る。  
-得点表を閲覧・編集したい場合は、次のページ(アクティビティ)の`/scoreCard`でextractScoreCardイベントを得点表のID(sc_id)とsessionIDとともにemitする。  
-For Android Client : 得点表一覧画面で、各得点表のアクセス権(編集モード or 閲覧モード)を調べるためには、イベント checkPermission を利用する。  
+`/scoreCardIndex`にwebsocketで接続。  
+クライアントは初めに参加したい試合のid(m_id)をsessionIDとともにイベント名 joinMatchでEmitし、その試合に参加する。    
+参加が完了すると、イベント extractScoreCardIndex がクライアント側でonするのでそのイベントで得点表一覧データを取得し表示する。    
+接続中に新たな試合が作成されたら、broadcastInsertScoreCardイベントがクライアント側でonし、データとしてその追加された試合の情報を受け取る。    
+得点表を閲覧・編集したい場合は、次のページ(アクティビティ)の`/scoreCard`でextractScoreCardイベントを得点表のID(sc_id)とsessionIDとともにemitする。   
+For Android Client : 得点表一覧画面で、各得点表のアクセス権(編集モード or 閲覧モード)を調べるためには、イベント checkPermission を利用する。    
 
 ### 試合::参加
 
-__Emit Event Name__ : joinMatch
-__Emit Data Format__ :
+__Emit Event Name__ : joinMatch  
+__Emit Data Format__ :  
 
 	{
 		'm_id' : int,			// 試合のID
@@ -128,8 +128,8 @@ __Emit Data Format__ :
 
 ### 得点表::一覧取得
 
-__On Event Name__ : extractScoreCardIndex
-__On Data Format__ :
+__On Event Name__ : extractScoreCardIndex  
+__On Data Format__ :  
 
 	[
 		{
@@ -143,8 +143,8 @@ __On Data Format__ :
 
 ### 得点表::作成による更新
 
-__On Event Name__ : broadcastInsertScoreCard
-__On Data Format__ :
+__On Event Name__ : broadcastInsertScoreCard  
+__On Data Format__ :  
 
 	{
 		'sc_id', int,		// 得点表ID
@@ -155,16 +155,16 @@ __On Data Format__ :
 
 ### 得点表::編集モード、閲覧モードのチェック
 
-__Emit Event Name__ : checkPermission
-__Emit Data Format__ :
+__Emit Event Name__ : checkPermission  
+__Emit Data Format__ :  
 
 	{
 		'sc_id' : int,			// 閲覧したい得点表のID
 		'sessionID' : string
 	}
 
-__On Event Name__ : checkPermission
-__On Data Format__ :
+__On Event Name__ : checkPermission  
+__On Data Format__ :  
 
 	{
 		'permission': bool		// true: 編集可, false: 閲覧のみ
@@ -178,35 +178,35 @@ __On Data Format__ :
 // 試合一覧でこのイベントをonした場合は終了した試合のIDを参照し一覧の中から非同期で削除する  
 
 
-__Emit Event Name__ : closeMatch
-__Emit Data Format__ :
+__Emit Event Name__ : closeMatch  
+__Emit Data Format__ :  
 
 	{
 		'sessionID': string,
 		'm_id': int 			// 終了したい試合のID
 	}
 
-試合終了によるbroadcast通知
+### 試合終了によるbroadcast通知  
 
-__On Event Name__ : broadcastCloseMatch
+__On Event Name__ : broadcastCloseMatch  
 __On Data Format__ :
 
 	{
 		'm_id': int 			// このIDの試合が終了したことを表す
 	}
 
-試合終了の権限を確かめる
+### 試合終了の権限を確かめる
 
-__Emit Evnet Name__ : checkMatchCreater
-__Emit Data Format__ :
+__Emit Evnet Name__ : checkMatchCreater  
+__Emit Data Format__ :  
 
 	{
 		'sessionID': string,
 		'm_id': int 			// 確認したい試合のid
 	}
 
-__On Evnet Name__ : checkMatchCreater
-__Emit Data Format__ :
+__On Evnet Name__ : checkMatchCreater  
+__Emit Data Format__ :  
 
 	{
 		'permission': bool		// true: 終了可, false: 終了付加
@@ -216,24 +216,24 @@ __Emit Data Format__ :
 
 ## 得点表作成画面
 
-`/scoreCardIndex`にwebsocketで接続。
-得点表を作成したい選手のsessionID、もしくは、emailとpasswordを送信する。
-成功したら、同じイベント名でその得点表のIDが送信されてくる。
+`/scoreCardIndex`にwebsocketで接続。  
+得点表を作成したい選手のsessionID、もしくは、emailとpasswordを送信する。  
+成功したら、同じイベント名でその得点表のIDが送信されてくる。  
 
 
 ### 現在ログインしているユーザーの得点表作成
 
-__Emit Event Name__ : insertOwnScoreCard
-__Emit Data Format__ :
+__Emit Event Name__ : insertOwnScoreCard  
+__Emit Data Format__ :  
 
 	{
 		'sessionID': string,
 		'm_id': int		// どの試合で得点表を作成したのか, その試合のID
 	}
 
-// 成功時
-__On Event Name__ : insertScoreCard
-__On Data Format__ :
+// 成功時  
+__On Event Name__ : insertScoreCard  
+__On Data Format__ :  
 
 	{
 		'status': 1,	// 得点表作成のステータス
@@ -241,9 +241,9 @@ __On Data Format__ :
 		'err': null		// エラーメッセージ(失敗した場合のみ)
 	}
 
-// 失敗時
-__On Event Name__ : insertScoreCard
-__On Data Format__ :
+// 失敗時  
+__On Event Name__ : insertScoreCard  
+__On Data Format__ :  
 
 	{
 		'sc_id': 0,		// 得点表作成のステータス
@@ -253,8 +253,8 @@ __On Data Format__ :
 
 ### 得点表作成
 
-__Emit Event Name__ : insertScoreCard
-__Emit Data Format__ :
+__Emit Event Name__ : insertScoreCard  
+__Emit Data Format__ :  
 
 	{
 		'sessionID': string,
@@ -263,9 +263,9 @@ __Emit Data Format__ :
 		'password': string	// ユーザーログイン用のpassword
 	}
 
-// 成功時
-__On Event Name__ : insertScoreCard
-__On Data Format__ :
+// 成功時  
+__On Event Name__ : insertScoreCard  
+__On Data Format__ :  
 
 	{
 		'status': 1,	// 得点表作成のステータス
@@ -273,9 +273,9 @@ __On Data Format__ :
 		'err': null		// エラーメッセージ(失敗した場合のみ)
 	}
 
-// 失敗時
-__On Event Name__ : insertScoreCard
-__On Data Format__ :
+// 失敗時  
+__On Event Name__ : insertScoreCard  
+__On Data Format__ :  
 
 	{
 		'sc_id': 0,		// 得点表作成のステータス
@@ -284,26 +284,26 @@ __On Data Format__ :
 
 ## 得点表画面
 
-`/scoreCard`にwebsocketで接続
-extractScoreCardイベントで閲覧・編集したい得点表のid(sc_id)をsessionIDとともに送信する。
-成功すると、同じイベント名でその得点表のデータが送られてくる。
-得点表のデータを挿入する場合は insertScore, 更新(修正)する場合はupdateScoreイベントで送信。
-得点表の閲覧中に他のユーザーによって得点が挿入された場合は broadcastInsertScore、更新(修正)された場合はbroadcastUpdateScoreイベントでそのデータが送られてくる。
-得点表の編集モードと閲覧モードの判断は、 extractScoreCardイベントで送られてくるデータの中の permissionを参照する。tureの時は編集可、falseの時は閲覧のみとする。
-また、broadcastInsertScoreやbroadcastUpdateScoreは得点表一覧でも送らてくる
+`/scoreCard`にwebsocketで接続  
+extractScoreCardイベントで閲覧・編集したい得点表のid(sc_id)をsessionIDとともに送信する。  
+成功すると、同じイベント名でその得点表のデータが送られてくる。  
+得点表のデータを挿入する場合は insertScore, 更新(修正)する場合はupdateScoreイベントで送信。  
+得点表の閲覧中に他のユーザーによって得点が挿入された場合は broadcastInsertScore、更新(修正)された場合はbroadcastUpdateScoreイベントでそのデータが送られてくる。  
+得点表の編集モードと閲覧モードの判断は、 extractScoreCardイベントで送られてくるデータの中の permissionを参照する。tureの時は編集可、falseの時は閲覧のみとする。  
+また、broadcastInsertScoreやbroadcastUpdateScoreは得点表一覧でも送らてくる  
 
 ### id:xの得点表の取得
 
-__Emit Event Name__ : extractScoreCard
-__Emit Data Format__ :
+__Emit Event Name__ : extractScoreCard  
+__Emit Data Format__ :  
 
 	{
 		'sc_id': int ,
 		'sessionID': string
 	}
 
-__On Event Name__ : extractScoreCard
-__On Data Format__ :
+__On Event Name__ : extractScoreCard  
+__On Data Format__ :  
 
 	{
 		'sc_id': int,			// 得点表ID
@@ -338,8 +338,8 @@ __On Data Format__ :
 
 ### 得点::挿入
 
-__Emit Event Name__ : insertScore
-__Emit Data Format__ :
+__Emit Event Name__ : insertScore  
+__Emit Data Format__ :  
 
 	{
 		'sc_id': int,		// 得点表のID
@@ -360,8 +360,8 @@ __Emit Data Format__ :
 
 ### 得点::修正
 
-__Emit Event Name__ : updateScore
-__Emit Data Format__ :
+__Emit Event Name__ : updateScore  
+__Emit Data Format__ :  
 
 	{
 		'sc_id': int,				// 得点表のID
@@ -377,8 +377,8 @@ __Emit Data Format__ :
 
 ### 得点::得点挿入による更新
 
-__On Event Name__ : broadcastInsertScore
-__On Data Format__ :
+__On Event Name__ : broadcastInsertScore  
+__On Data Format__ :  
 
 	{
 		'sc_id': int,				// 得点表のID
@@ -397,8 +397,8 @@ __On Data Format__ :
 
 ### 得点::得点修正による更新
 
-__On Event Name__ : broadcastUpdateScore
-__On Data Format__ :
+__On Event Name__ : broadcastUpdateScore  
+__On Data Format__ :   
 
 	{
 		'sc_id': int,				// 得点表のID
@@ -412,8 +412,8 @@ __On Data Format__ :
 
 ### ゼッケン番号登録
 
-__Emit Event Name__ : insertNumber
-__Emit Data Format__ :
+__Emit Event Name__ : insertNumber  
+__Emit Data Format__ :  
 
 	{
 		'sc_id': int,	得点表ID
@@ -423,8 +423,8 @@ __Emit Data Format__ :
 
 ### 都道府県登録
 
-__Emit Event Name__ : insertPrefectures
-__Emit Data Format__ :
+__Emit Event Name__ : insertPrefectures  
+__Emit Data Format__ :  
 
 	{
 		'sc_id': int,		// 得点表ID
@@ -434,8 +434,8 @@ __Emit Data Format__ :
 
 ### ゼッケン番号登録による更新
 
-__Emit Event Name__ : broadcastInsertNumber
-__Emit Data Format__ :
+__Emit Event Name__ : broadcastInsertNumber  
+__Emit Data Format__ :  
 
 	{
 		'sc_id': int,		// 得点表ID
@@ -445,8 +445,8 @@ __Emit Data Format__ :
 
 ### 都道府県登録による更新
 
-__Emit Event Name__ : broadcastInsertPrefectures
-__Emit Data Format__ :
+__Emit Event Name__ : broadcastInsertPrefectures  
+__Emit Data Format__ :  
 
 	{
 		'sc_id': int,		// 得点表ID
@@ -456,8 +456,8 @@ __Emit Data Format__ :
 
 ## 認証エラー
 
-Websocket通信の際に送信するsessionIDが無効だった場合は、以下のイベントエミットする。
-これを受け取ったクライアントはログイン画面へ強制的に遷移させなければならない。
+Websocket通信の際に送信するsessionIDが無効だった場合は、以下のイベントエミットする。  
+これを受け取ったクライアントはログイン画面へ強制的に遷移させなければならない。  
 
-__On Event Name__ : authorizationError
-__On Data Format__ : 特になし
+__On Event Name__ : authorizationError  
+__On Data Format__ : 特になし  
