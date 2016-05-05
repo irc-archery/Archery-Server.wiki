@@ -13,14 +13,14 @@ WebScoket通信では、リアルタイムでデータを反映する必要が�
 
 ### ログイン画面
 
-ブラウザ側は /login, アプリ側は /app/login にHTTP通信のPOSTでemailとpasswordを送信。  
+ブラウザ側は `/login`, アプリ側は `/app/login` にHTTP通信のPOSTでemailとpasswordを送信。  
 認証が完了したら、サーバーはログイン状態を保持させるためのsessionIDをHTTPヘッダに送付したレスポンスを返す。  
 
 #### ログイン
 
 __HttpMethod__ : POST  
-__RequestURI(for browser)__ : http://hostname/login  
-__RequestURI(for app)__ : http://hostname/app/login  
+__RequestURI(for browser)__ : `http://hostname/login`  
+__RequestURI(for app)__ : `http://hostname/app/login`  
 __Data Format__ :  
 
 	{  
