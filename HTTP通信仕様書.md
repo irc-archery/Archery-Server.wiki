@@ -133,7 +133,7 @@ __RequestURI(for browser)__ : `http://hostname/organization`
 __RequestURI(for app)__ : `http://hostname/app/organization`  
 ※ヘッダ情報にセッションIDを送付する。  
 
-____// ユーザーが団体に所属している場合
+// ユーザーが団体に所属している場合  
 __Response Data Format__ : 
 
 	{
@@ -158,7 +158,7 @@ __Response Data Format__ :
 		"permission": bool			// このユーザーが団体を削除することができるかどうか(団体の設立者かどうか) できる : true, できない : false
 	}
 
-// ユーザーが団体に所属していない場合
+// ユーザーが団体に所属していない場合  
 __Response Data Format__: 
 
 	{
