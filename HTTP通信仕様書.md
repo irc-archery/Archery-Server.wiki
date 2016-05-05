@@ -1,22 +1,12 @@
 # Args Server HTTP通信 API 内部設計書
 最終更新日 : 2015 08 09
 
-## 概要
-
-Archery realtime game sysytemでは、HTTP, WebSocket通信を用いてサーバー、クライアント間の接続を確立します。  
-HTTP通信では、主にアカウント情報や過去の成績などのデータ抽出を行うためのJSON形式のレスポンスを返すAPIをサーバーが提供します。   
-WebScoket通信では、リアルタイムでデータを反映する必要がある得点表や一覧データの抽出や、データの挿入・更新に伴うブロードキャストの通知を行うためのイベントを提供します。  
-クライアントはこれらのAPIを用いて、HTTP通信の場合は、以下の指定されたHTTP METHOD, Request URI, Data Formatにしたがって、WebSocket通信の場合は、指定されたEvent名、Data Formatにしたがってデータを送信することによりデータを取得することができます。  
-
-
-## 詳細
-
-### ログイン画面
+## ログイン画面
 
 ブラウザ側は `/login`, アプリ側は `/app/login` にHTTP通信のPOSTでemailとpasswordを送信。  
 認証が完了したら、サーバーはログイン状態を保持させるためのsessionIDをHTTPヘッダに送付したレスポンスを返す。  
 
-#### ログイン
+### ログイン
 
 __HttpMethod__ : POST  
 __RequestURI(for browser)__ : `http://hostname/login`  
@@ -35,11 +25,11 @@ __Response Data Format__ :
 		"err" string  
 	}  
 
-### アカウント作成画面
+## アカウント作成画面
 
 `/app/createAccount` にHTTP通信のPOSTでアカウント作成に必要な情報を送信。作成が正常に完了したらレスポンスにログイン状態を保持させるためのsessionIDを送付する。  
 
-#### アカウント作成
+### アカウント作成
 
 __HttpMethod__ : POST  
 __RequestURI(for browser)__ : `http://hostname/createAccount`  
@@ -65,13 +55,13 @@ __Response Data Format__:
 	}  
 
 
-### マイページ画面
+## マイページ画面
 
 ログインが完了したら、このページに自動的に遷移する。  
 アプリを起動した時に、ログインがすでに完了している場合は、この画面がホーム画面になる  
 以下のAPIの仕様に沿って、HTTPメソッドのGETをするとマイページ画面に表示される氏名や成績などのデータをレスポンスとして取得することができる。  
 
-#### マイページ情報取得API
+### マイページ情報取得API
 
 __HttpMethod__ : GET  
 __RequestURI(for browser)__ : `http://hostname/personal`  
@@ -103,7 +93,7 @@ __Response Data Format__ :
 		]				
 	}
 
-#### アカウント削除API
+### アカウント削除API
 
 __HttpMethod__ : DELETE  
 __RequestURI(for browser)__ : `http://hostname/personal`  
@@ -120,13 +110,13 @@ __Response Data Format__ :
 
 
 
-### 団体ページ画面
+## 団体ページ画面
 
 団体の情報が閲覧できるページ。  
 ログインしているユーザーが団体に所属している場合、その団体の団体名、成績、メンバー一覧などを閲覧できる。  
 ログインしているユーザーが団体に所属していない場合は、このページは表示されず、団体作成ページヘのリンクが貼ってあるページを表示する。  
 
-#### 団体ページ情報取得API
+### 団体ページ情報取得API
 
 __HttpMethod__ : GET  
 __RequestURI(for browser)__ : `http://hostname/organization`  
@@ -165,7 +155,7 @@ __Response Data Format__:
 		"status": 0
 	}
 
-#### 団体削除API
+### 団体削除API
 
 __HttpMethod__ : DELETE  
 __RequestURI(for browser)__ : `http://hostname/organization/x 	// xは削除したい団体のo_id`  
@@ -179,12 +169,12 @@ __Response Data Format__:
 		"err": string		// error message or null
 	}
 
-### 団体作成画面
+## 団体作成画面
 
 団体を作成するためのページ  
 団体に所属していないユーザーがこのページで新たに団体を設立することができる  
 
-#### 団体作成API
+### 団体作成API
 
 __HttpMethod__ : POST  
 __RequestURI(for browser)__ : `http://hostname/organization/`  
@@ -209,13 +199,13 @@ __Response Data Format__:
 
 
 
-### メンバー管理画面
+## メンバー管理画面
 
 団体に所属しているメンバーの管理を行うことができるページ。  
 団体に所属しているメンバーの一覧が表示される。  
 権限があるユーザーは、メンバーの追加や削除を行うことができる  
 
-#### メンバー一覧データ取得API
+### メンバー一覧データ取得API
 
 __HttpMethod__ : GET  
 __RequestURI(for browser)__ : `http://hostname/organization/members/`  
@@ -237,7 +227,7 @@ __Response Data Format__
 		]
 	}
 
-### メンバー追加API
+## メンバー追加API
 
 __HttpMethod__ : POST  
 __RequestURI(for browser)__ : `http://hostname/organization/members/`  
@@ -259,7 +249,7 @@ __Response Data Format__:
 		"err": string		// error message when faild to login or other errors
 	}
 
-#### メンバー削除API
+### メンバー削除API
 
 __HttpMethod__ : DELETE  
 __RequestURI(for browser)__ : `http://hostname/organization/members/x 	// xは削除したいユーザーのp_id`  
@@ -275,12 +265,12 @@ __Response Data Format__:
 	}
 
 
-### 過去の得点表閲覧画面
+## 過去の得点表閲覧画面
 
 過去に作成した自分の得点表一覧が閲覧できるページ  
 マイページからこの画面に移動することができる  
 
-#### 得点表一覧取得API
+### 得点表一覧取得API
 
 __HttpMethod__ : GET  
 __RequestURI(for browser)__ : `http://hostname/personal/record/`  
@@ -308,7 +298,7 @@ __Response Data Format__:
 		]
 	}
 
-#### 得点表取得API
+### 得点表取得API
 
 __HttpMethod__ : GET  
 __RequestURI(for browser)__ : `http://hostname/personal/record/x	// xは閲覧したい得点表のsc_id`  
@@ -341,7 +331,7 @@ __Response Data Format__:	// extractScoreCardと同じフォーマット
 		]
 	}
 
-#### 得点表削除API
+### 得点表削除API
 
 __HttpMethod__ : DELETE  
 __RequestURI(for browser)__ : `http://hostname/personal/record/x	// xは削除したい得点表のsc_id`  
