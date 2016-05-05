@@ -1,0 +1,356 @@
+# Args Server HTTP通信 API 内部設計書
+最終更新日 : 2015 08 09
+
+## 概要
+
+Archery realtime game sysytemでは、HTTP, WebSocket通信を用いてサーバー、クライアント間の接続を確立します。  
+HTTP通信では、主にアカウント情報や過去の成績などのデータ抽出を行うためのJSON形式のレスポンスを返すAPIをサーバーが提供します。   
+WebScoket通信では、リアルタイムでデータを反映する必要がある得点表や一覧データの抽出や、データの挿入・更新に伴うブロードキャストの通知を行うためのイベントを提供します。  
+クライアントはこれらのAPIを用いて、HTTP通信の場合は、以下の指定されたHTTP METHOD, Request URI, Data Formatにしたがって、WebSocket通信の場合は、指定されたEvent名、Data Formatにしたがってデータを送信することによりデータを取得することができます。  
+
+
+## 詳細
+
+### ログイン画面
+
+ブラウザ側は /login, アプリ側は /app/login にHTTP通信のPOSTでemailとpasswordを送信。  
+認証が完了したら、サーバーはログイン状態を保持させるためのsessionIDをHTTPヘッダに送付したレスポンスを返す。  
+
+#### ログイン
+
+__HttpMethod__ : POST  
+__RequestURI(for browser)__ : http://hostname/login  
+__RequestURI(for app)__ : http://hostname/app/login  
+__Data Format__ :  
+
+	{  
+		"email":	string,  
+		"password":	string  
+	}  
+
+__Response Data Format__ :   
+
+	{  
+		"results": bool,  
+		"err" string  
+	}  
+
+### アカウント作成画面
+
+ /app/createAccount にHTTP通信のPOSTでアカウント作成に必要な情報を送信。作成が正常に完了したらレスポンスにログイン状態を保持させるためのsessionIDを送付する。  
+
+#### アカウント作成
+
+__HttpMethod__ : POST  
+__RequestURI(for browser)__ : http://hostname/createAccount  
+__RequestURI(for app)__ : http://hostname/app/createAccount  
+__Data Format__ :  
+
+	{  
+		"firstName":	string,	// 名  
+		"lastName":		string,	// 姓  
+		"rubyFirstName":string,	// ふりがな - 名  
+		"rubyLastName":	string,	// ふりがな - 姓  
+		"email":		string,	// ログイン用のEmail  
+		"password":		string,	// ログイン用のpassword (パスワードの再入力は各クライアント毎に実装する)  
+		"birth":		string,	// 生年月日 format : 1997-08-06  
+		"sex":			int 	// 男性 : 0, 女性 : 1, その他 : 8, 未設定 : 9  
+	}
+
+__Response Data Format__: 
+
+	{  
+		"results": bool,	// true or false  
+		"err": string		// error message   
+	}  
+
+
+### マイページ画面
+
+ログインが完了したら、このページに自動的に遷移する。  
+アプリを起動した時に、ログインがすでに完了している場合は、この画面がホーム画面になる  
+以下のAPIの仕様に沿って、HTTPメソッドのGETをするとマイページ画面に表示される氏名や成績などのデータをレスポンスとして取得することができる。  
+
+#### マイページ情報取得API
+
+__HttpMethod__ : GET  
+__RequestURI(for browser)__ : http://hostname/personal  
+__RequestURI(for app)__ : http://hostname/app/personal  
+※ヘッダ情報にセッションIDを送付する。  
+format  
+`cookie: 'sessionID=s%3...'`  
+
+__Response Data Format__ : 
+
+	{
+		"playerName": string,		// 氏名
+		"rubyPlayerName": string, 	// ふりがな
+		"email": string,			// E-mail
+		"birth": string,			// 生年月日
+		"sex": int,					// 性別 男性: 0, 女性: 1, その他: 8, 未設定: 9
+		"organizationName": string, // ユーザーが所属している団体名
+		"record": [					// 最新5件までの試合の結果
+			{
+				"matchName": string,// 得点表が作成された試合名
+				"created": string,	// 得点表が作成された日時
+				"sum": int,			// 得点合計
+				"avg": int 			// 得点平均
+			}
+			{ ... },
+			{ ... },
+			{ ... },
+			{ ... }
+		]				
+	}
+
+#### アカウント削除API
+
+__HttpMethod__ : DELETE  
+__RequestURI(for browser)__ : http://hostname/personal  
+__RequestURI(for app) __: http://hostname/app/personal  
+※ヘッダ情報にセッションIDを送付する。  
+// sessionIDで参照できるログインしているアカウントを削除する  
+
+__Response Data Format__ : 
+
+	{
+		"results": bool,	// true or false
+		"err": string		// error message 
+	}
+
+
+
+### 団体ページ画面
+
+団体の情報が閲覧できるページ。  
+ログインしているユーザーが団体に所属している場合、その団体の団体名、成績、メンバー一覧などを閲覧できる。  
+ログインしているユーザーが団体に所属していない場合は、このページは表示されず、団体作成ページヘのリンクが貼ってあるページを表示する。  
+
+#### 団体ページ情報取得API
+
+__HttpMethod__ : GET  
+__RequestURI(for browser)__ : http://hostname/organization  
+__RequestURI(for app)__ : http://hostname/app/organization  
+※ヘッダ情報にセッションIDを送付する。  
+
+____// ユーザーが団体に所属している場合
+__Response Data Format__ : 
+
+	{
+		"status": 1,				// ユーザが団体に所属しているか 1: 所属している, 0: 所属していない
+		"o_id": int,				// 団体削除時に使用
+		"organizationName": string, // ユーザーが所属している団体名
+		"establish": string,		// 団体設立日
+		"members": int,				// メンバー数
+		"admin": string,			// 責任者氏名(団体設立者の名前、おそらく先生の名前)
+		"place": string,			// 活動場所 
+		"email": string,			// 連絡用のemail(任意)
+		"memberList": [				// メンバーデータの一覧. array of object.
+			{
+				"p_id":	int,		// 選手ID(非表示、削除時に使用)
+				"playerName": string,// 選手名
+				"birth": string,	// 生年月日
+				"email": string		// E-mail
+			},
+			{ ... }, 
+			{ ... }
+		],
+		"permission": bool			// このユーザーが団体を削除することができるかどうか(団体の設立者かどうか) できる : true, できない : false
+	}
+
+// ユーザーが団体に所属していない場合
+__Response Data Format__: 
+
+	{
+		"status": 0
+	}
+
+#### 団体削除API
+
+__HttpMethod__ : DELETE  
+__RequestURI(for browser)__ : http://hostname/organization/x 	// xは削除したい団体のo_id  
+__RequestURI(for app)__ : http://hostname/app/organization/x  
+※ヘッダ情報にセッションIDを送付する。  
+
+__Response Data Format__: 
+
+	{
+		"results": bool,	// true or false
+		"err": string		// error message or null
+	}
+
+### 団体作成画面
+
+団体を作成するためのページ  
+団体に所属していないユーザーがこのページで新たに団体を設立することができる  
+
+#### 団体作成API
+
+__HttpMethod__ : POST  
+__RequestURI(for browser)__ : http://hostname/organization/  
+__RequestURI(for app)__ : http://hostname/app/organization/  
+__Request Data Format__:   
+
+	{
+		"organizationName": string, // ユーザーが所属している団体名
+		"place": string,			// 活動場所 
+		"email": string,			// 連絡用のemail(任意)
+	}
+
+※ヘッダ情報にセッションIDを送付する  
+// 団体を作成したユーザーが責任者になる  
+
+__Response Data Format__:
+
+	{
+		"results": bool,	// true or false
+		"err": string		// error message when faild to login or other errors
+	}
+
+
+
+### メンバー管理画面
+
+団体に所属しているメンバーの管理を行うことができるページ。  
+団体に所属しているメンバーの一覧が表示される。  
+権限があるユーザーは、メンバーの追加や削除を行うことができる  
+
+#### メンバー一覧データ取得API
+
+__HttpMethod__ : GET  
+__RequestURI(for browser)__ : http://hostname/organization/members/  
+__RequestURI(for app)__ : http://hostname/app/organization/members/  
+※ヘッダ情報にセッションIDを送付する。  
+
+__Response Data Format__ 
+
+	{
+		"organizationName": string, // ユーザーが所属している団体名
+		"members": int,				// メンバー数
+		"memberList": [				// メンバーデータの一覧. array of object.
+			{
+				"p_id":	int,		// 選手ID(非表示、削除時に使用)
+				"playerName": string,// 選手名
+				"birth": string,	// 生年月日
+				"email": string		// E-mail
+			}
+		]
+	}
+
+### メンバー追加API
+
+__HttpMethod__ : POST  
+__RequestURI(for browser)__ : http://hostname/organization/members/  
+__RequestURI(for app)__ : http://hostname/app/organization/members/  
+__Request Data Format:__   
+
+	{
+		"email": string,
+		"password": string
+	}
+
+※ヘッダ情報にセッションIDを送付する  
+// sessionで参照できるo_idの団体に以下のemail, passwordでログインできたユーザーを追加する  
+
+__Response Data Format__:
+
+	{
+		"results": bool,	// true or false
+		"err": string		// error message when faild to login or other errors
+	}
+
+#### メンバー削除API
+
+__HttpMethod__ : DELETE  
+__RequestURI(for browser)__ : http://hostname/organization/members/x 	// xは削除したいユーザーのp_id  
+__RequestURI(for app)__ : http://hostname/app/organization/members/x  
+※ヘッダ情報にセッションIDを送付する。  
+// sessionで参照できるo\_id の団体に所属しているp\_idのユーザーを、団体から脱退させる  
+
+__Response Data Format__:   
+
+	{
+		"results": bool,	// true or false
+		"err": string		// error message when faild to delete or other errors
+	}
+
+
+### 過去の得点表閲覧画面
+
+過去に作成した自分の得点表一覧が閲覧できるページ  
+マイページからこの画面に移動することができる  
+
+#### 得点表一覧取得API
+
+__HttpMethod__ : GET  
+__RequestURI(for browser)__ : http://hostname/personal/record/  
+__RequestURI(for app)__ : http://hostname/app/personal/record/  
+※ヘッダ情報にセッションIDを送付する。  
+
+__Response Data Format__: 
+
+	{
+		"status": 1,	
+		"record":  
+		[
+			{
+				"sc_id": int,		// 得点表ID
+				"matchName": string,// 得点表が作成された試合名
+				"created": string,	// 得点表が作成された日時
+				"sum": int,			// 得点合計
+				"arrows": int,		// 射数
+				"perEnd": int		// セット数 :: 合計 / セット数 / 射数で平均を求め、それを出力する
+			}
+			{ ... },
+			{ ... },
+			{ ... },
+			{ ... }
+		]
+	}
+
+#### 得点表取得API
+
+__HttpMethod__ : GET  
+__RequestURI(for browser)__ : http://hostname/personal/record/x	// xは閲覧したい得点表のsc_id  
+__RequestURI(for app)__ : http://hostname/app/personal/record/x  
+※ヘッダ情報にセッションIDを送付する。  
+
+__Response Data Format__:	// extractScoreCardと同じフォーマット  
+
+	{
+		"sc_id": int,			// 得点表ID
+		"playerName": string,	// 選手名
+		"length": int,			// 距離
+		"countPerEnd": int, 	// 現在のセット (テーブルに格納されているカラムの数)
+		"ten": int,				// 10数
+		"x": int, 				// X数
+		"sum": int,				// 合計
+		"score": [
+			{ 
+				"score_1": string,			// 1射目の得点
+				...,
+				"score_6": string,			// 6射目の得点
+				"updatedScore_1": string,	// 1射目の修正された得点 (DEFAULT VALUE : null)
+				...,
+				"updatedScore_6": string,	// 6射目の修正された得点
+				"subTotal": int,			// このセットの小計
+				"perEnd": int 				// このオブジェクトの得点が属するセット数
+			},
+			{ ... },
+			{ ... }
+		]
+	}
+
+#### 得点表削除API
+
+__HttpMethod__ : DELETE  
+__RequestURI(for browser)__ : http://hostname/personal/record/x	// xは削除したい得点表のsc_id  
+__RequestURI(for app)__ : http://hostname/app/personal/record/x  
+※ヘッダ情報にセッションIDを送付する。  
+
+__Response Data Format__: 
+
+	{
+		"results": bool,	// true or false
+		"err": stinrg
+	}
