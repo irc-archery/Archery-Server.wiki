@@ -7,6 +7,6 @@
     * [HTTP通信API 内部設計書](HTTP通信仕様書)  
     * [WebSocket通信API 内部設計書](WebSocket通信仕様書)   
     * [RankingSystem通信API 内部設計書](RankingSystem通信仕様書)  
-* [取扱説明書 (PDF)](取扱説明書)
+* [取扱説明書 (PDF, docx)](取扱説明書)
 * 現在の進捗・問題点  
 * 今後について  
